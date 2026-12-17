@@ -1,17 +1,20 @@
 # ai-cloud-pricing-watch
 
 [![CI](https://github.com/PastLiiight/ai-cloud-pricing-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/PastLiiight/ai-cloud-pricing-watch/actions/workflows/ci.yml)
+[![Daily Pricing Snapshot](https://github.com/PastLiiight/ai-cloud-pricing-watch/actions/workflows/daily-snapshot.yml/badge.svg)](https://github.com/PastLiiight/ai-cloud-pricing-watch/actions/workflows/daily-snapshot.yml)
 
 Zero-dependency Python CLI and ready-to-import n8n workflow for monitoring public pricing page changes across major AI API, cloud infrastructure, e-commerce, and workflow automation vendors using deterministic SHA-256 baselines and line-level diffs.
 
 Powered by the live Past Light Edge Index and the hosted Apify Actor:
+- **Browse today's live 25-vendor table:** [LIVE-PRICING-INDEX.md](./LIVE-PRICING-INDEX.md) *(auto-refreshed daily via GitHub Actions)*
 - **Run hosted on Apify Store:** [SaaS, Cloud & AI API Pricing Diff Monitor](https://apify.com/zhengheee/saas-ai-pricing-diff)
 - **Need a private custom competitor watchlist ($199/mo)?** [Request a custom digest at pastlight.dev](https://pastlight.dev/)
 
 ## What Is Included
 
 1. `watch.py` — Pure Python 3 standard-library script (zero `pip` installs) that fetches `https://api.pastlight.dev/v1/radar/public`, detects upstream and local SHA-256 pricing changes, generates `PRICING_MATRIX.md`, and optionally fires webhook alerts or returns exit code `2` in CI when a diff is detected.
-2. `n8n-pricing-diff-alert.json` — Drop-in n8n workflow template that runs `zhengheee/saas-ai-pricing-diff` on a 6-hour schedule, filters records where `changed_since_prev == true`, formats the unified diff excerpt, and posts an alert to Slack or any JSON webhook.
+2. `update_index.py` & `LIVE-PRICING-INDEX.md` — Daily auto-refreshed Markdown table of live SHA-256 baselines across all tracked vendors.
+3. `n8n-pricing-diff-alert.json` — Drop-in n8n workflow template that runs `zhengheee/saas-ai-pricing-diff` on a 6-hour schedule, filters records where `changed_since_prev == true`, formats the unified diff excerpt, and posts an alert to Slack or any JSON webhook.
 
 ## Tracked Public Vendors (25 Live)
 
