@@ -1,0 +1,191 @@
+{
+  "name": "Past Light — SaaS, Cloud & AI API Pricing Diff Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "pl-node-schedule",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/zhengheee~saas-ai-pricing-diff/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"vendors\": [],\n  \"keywords\": \"\",\n  \"onlyChanged\": false,\n  \"maxItems\": 50\n}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "pl-node-apify",
+      "name": "Run Apify SaaS & AI Pricing Diff Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "changed-since-prev-true",
+              "leftValue": "={{ $json.changed_since_prev }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "pl-node-if",
+      "name": "Pricing Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const v = $json;\nconst excerpt = String(v.diff_excerpt || '').slice(0, 1200);\nconst lines = [\n  `[Pricing Diff] ${v.vendor_name || v.vendor_slug} (${v.category || 'other'})`,\n  `URL: ${v.source_url || ''}`,\n  `Observed UTC: ${v.observed_at_utc || ''}`,\n  `SHA-256: ${v.snapshot_sha256 || ''}`\n];\nif (excerpt) {\n  lines.push('```diff\\n' + excerpt + '\\n```');\n}\nreturn {\n  json: {\n    vendor_slug: v.vendor_slug,\n    vendor_name: v.vendor_name,\n    category: v.category,\n    source_url: v.source_url,\n    observed_at_utc: v.observed_at_utc,\n    snapshot_sha256: v.snapshot_sha256,\n    diff_excerpt: excerpt,\n    alert_text: lines.join('\\n')\n  }\n};"
+      },
+      "id": "pl-node-format",
+      "name": "Format Alert Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.alert_text, vendor_slug: $json.vendor_slug, vendor_name: $json.vendor_name, category: $json.category, source_url: $json.source_url, observed_at_utc: $json.observed_at_utc, snapshot_sha256: $json.snapshot_sha256, diff_excerpt: $json.diff_excerpt }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "pl-node-webhook",
+      "name": "Push Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Run Apify SaaS & AI Pricing Diff Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify SaaS & AI Pricing Diff Monitor": {
+      "main": [
+        [
+          {
+            "node": "Pricing Changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pricing Changed?": {
+      "main": [
+        [
+          {
+            "node": "Format Alert Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Format Alert Payload": {
+      "main": [
+        [
+          {
+            "node": "Push Webhook Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
