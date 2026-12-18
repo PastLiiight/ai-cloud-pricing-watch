@@ -56,14 +56,16 @@ python watch.py --webhook "$ALERT_WEBHOOK_URL" --json
 | `--fail-on-change` | `false` | Exit with code `2` when one or more vendors changed (for GitHub Actions/CI) |
 | `--json` | `false` | Print compact JSON run summary to stdout |
 
-## Quickstart: n8n Automated Alert Template
+## Quickstart: Production Multi-Branch n8n Template (15 Nodes + 4 Sticky Notes)
 
 1. Open your n8n instance and import `n8n-pricing-diff-alert.json` (**Workflows -> Import from File**).
-2. Configure two n8n environment variables:
-   - `APIFY_API_TOKEN` — your Apify API token (used to call [`zhengheee/saas-ai-pricing-diff`](https://apify.com/zhengheee/saas-ai-pricing-diff))
-   - `ALERT_WEBHOOK_URL` — your Slack Incoming Webhook, Discord bridge, or custom HTTP receiver
-3. Optional: narrow the `vendors` array inside the **Run Apify SaaS & AI Pricing Diff Monitor** node (for example `["openai", "anthropic", "cloudflare", "stripe"]`).
-4. Toggle the workflow **Active** to run every 6 hours and alert whenever `changed_since_prev == true`.
+2. The upgraded v2 Pro workflow includes **15 functional nodes + 4 color-coded Sticky Notes**:
+   - **Dual Triggers**: Daily `08:00 UTC` schedule + 1-click **Manual Test Run**.
+   - **Centralized `Workflow Config` Node**: Configure tracked vendor slugs (`vendors_csv`), escalation threshold (`min_critical_pct`, default `15%`), and channel toggles with zero hardcoded secrets.
+   - **Resilient Apify Fetch + 3-Tier Triage**: Retries `zhengheee/saas-ai-pricing-diff` up to 3 times (`60s` timeout), deduplicates by `vendor + plan + diff_hash`, and routes via Switch into `CRITICAL` (free-tier removal, limit tightening, or `>=15%` hike), `NOTABLE`, and `NO_CHANGE`.
+   - **Multi-Channel Fan-Out & Error Safety**: Parallel **Slack Block Kit** + **Discord (`<=2000` char compliant)** critical alerts, **Google Sheets** historical pricing ledger (`PricingLedger`), silent archival, and an independent **Error Trigger** incident alert branch.
+3. Attach your **HTTP Header Auth** credential (`Authorization: Bearer <APIFY_API_TOKEN>`) in **Fetch Apify Pricing Diff**, connect your **Slack** and **Google Sheets** credentials, and set env vars `DISCORD_WEBHOOK_URL`, `ERROR_WEBHOOK_URL`, `SLACK_CHANNEL_ID`, and `PRICING_LEDGER_SHEET_ID`.
+4. Click **Manual Test Run** to verify routing, then toggle **Active**.
 
 ## Hosted Apify Actor vs. Private Watchlist ($199/mo)
 

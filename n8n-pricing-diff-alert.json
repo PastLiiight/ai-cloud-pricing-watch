@@ -1,58 +1,363 @@
 {
-  "name": "Past Light — SaaS, Cloud & AI API Pricing Diff Alert",
+  "name": "SaaS & AI Competitor Pricing Diff Monitor Pro (Apify + Multi-Tier Alerts + Ledger)",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## Overview & Architecture\n\nProduction-grade daily monitor tracking public pricing page diffs across 25+ AI, cloud, and SaaS vendors via the **Past Light Apify Actor (`zhengheee/saas-ai-pricing-diff`)**.\n\n**Pipeline:**\n1. **Dual Entry:** Daily 08:00 UTC schedule + 1-click Manual Test trigger.\n2. **Centralized Config:** Single `Workflow Config` node for vendor slugs, escalation threshold (`>=15%`), and channel toggles.\n3. **Deduplication & Triage:** Composite `vendor + plan + diff_hash` dedup and 3-tier severity classification (`CRITICAL`, `NOTABLE`, `NO_CHANGE`).\n4. **Multi-Channel Fan-Out:** Parallel Slack Block Kit + Discord (`<=2000` char compliant) alerts, Google Sheets historical ledger, silent archival, and dedicated Error Trigger monitoring.",
+        "height": 300,
+        "width": 520,
+        "color": 5
+      },
+      "id": "note-overview",
+      "name": "Overview & Architecture",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-1240, -240]
+    },
+    {
+      "parameters": {
+        "content": "## Setup 3-Step Guide\n\n1. **Connect Apify Actor:** In `Fetch Apify Pricing Diff`, attach an **HTTP Header Auth** credential (`Name: Authorization`, `Value: Bearer <YOUR_APIFY_TOKEN>`).\n2. **Connect Alert & Ledger Channels:** Attach your **Slack OAuth2** credential in `Send Slack Critical Alert`, attach **Google Sheets OAuth2** in `Append Pricing Ledger`, and set env vars `DISCORD_WEBHOOK_URL`, `ERROR_WEBHOOK_URL`, `SLACK_CHANNEL_ID`, and `PRICING_LEDGER_SHEET_ID`.\n3. **Test Live:** Click **Manual Test Run** to verify live dataset retrieval, severity routing, and ledger append before activating the daily UTC schedule.",
+        "height": 260,
+        "width": 520,
+        "color": 4
+      },
+      "id": "note-setup",
+      "name": "Setup 3-Step Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-680, -240]
+    },
+    {
+      "parameters": {
+        "content": "## Customization Thresholds\n\n- **`vendors_csv`**: Comma-separated slugs (`openai,anthropic,cloudflare,vercel,supabase,stripe,shopify,n8n,zapier,linear`). Leave blank to watch all tracked vendors.\n- **`min_critical_pct`**: Default `15` (%). Any price hike `>=15%`, free-tier removal, or rate-limit tightening escalates to `CRITICAL`.\n- **Deduplication**: Identical `vendor_slug + plan_name + diff_hash` entries in a run are dropped automatically so downstream channels never receive duplicate noise.",
+        "height": 260,
+        "width": 480,
+        "color": 3
+      },
+      "id": "note-thresholds",
+      "name": "Customization Thresholds",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-120, -240]
+    },
+    {
+      "parameters": {
+        "content": "## Routing, Ledger & Error Safety\n\n- **CRITICAL Branch**: Parallel fan-out to **Slack Block Kit** and **Discord** (strictly truncated `<=2000` chars) + logged to **Google Sheets**.\n- **NOTABLE Branch**: Aggregated into a concise digest (`Format Notable Digest`) + logged to **Google Sheets**.\n- **NO_CHANGE Branch**: Routed to `Archive No-Change Log` for quiet audit visibility without alerting noise.\n- **Error Trigger**: Captures runtime or upstream HTTP failures and posts a structured incident alert to `ERROR_WEBHOOK_URL`.",
+        "height": 260,
+        "width": 560,
+        "color": 6
+      },
+      "id": "note-routing",
+      "name": "Routing & Archival",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [400, -240]
+    },
     {
       "parameters": {
         "rule": {
           "interval": [
             {
-              "field": "hours",
-              "hoursInterval": 6
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
             }
           ]
         }
       },
-      "id": "pl-node-schedule",
-      "name": "Every 6 Hours",
+      "id": "node-schedule-utc",
+      "name": "Daily UTC Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [
-        240,
-        300
-      ]
+      "position": [-1200, 140]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Test Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-1200, 360]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-vendors",
+              "name": "vendors_csv",
+              "value": "openai,anthropic,cloudflare,vercel,supabase,stripe,shopify,n8n,zapier,linear",
+              "type": "string"
+            },
+            {
+              "id": "cfg-threshold",
+              "name": "min_critical_pct",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "cfg-only-changed",
+              "name": "only_changed",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-max-items",
+              "name": "max_items",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "cfg-enable-slack",
+              "name": "enable_slack",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-enable-discord",
+              "name": "enable_discord",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-enable-sheets",
+              "name": "enable_sheets",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-slack-channel",
+              "name": "slack_channel_id",
+              "value": "={{ $env.SLACK_CHANNEL_ID || '#pricing-alerts' }}",
+              "type": "string"
+            },
+            {
+              "id": "cfg-discord-url",
+              "name": "discord_webhook_url",
+              "value": "={{ $env.DISCORD_WEBHOOK_URL || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "cfg-error-url",
+              "name": "error_webhook_url",
+              "value": "={{ $env.ERROR_WEBHOOK_URL || $env.SLACK_WEBHOOK_URL || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "cfg-sheet-id",
+              "name": "sheet_document_id",
+              "value": "={{ $env.PRICING_LEDGER_SHEET_ID || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-config",
+      "name": "Workflow Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-920, 250]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/zhengheee~saas-ai-pricing-diff/run-sync-get-dataset-items",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ vendors: String($json.vendors_csv || '').split(',').map((v) => v.trim().toLowerCase()).filter(Boolean), keywords: '', onlyChanged: Boolean($json.only_changed), maxItems: ($json.max_items !== null && $json.max_items !== undefined && Number.isFinite(Number($json.max_items))) ? Number($json.max_items) : 50 }) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "node-apify-fetch",
+      "name": "Fetch Apify Pricing Diff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-640, 250],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "apify-header-auth-placeholder",
+          "name": "Apify API Token (Header Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function toFinite(raw) {\n  if (raw === null || raw === undefined || raw === '') return null;\n  const n = Number(raw);\n  return Number.isFinite(n) ? n : null;\n}\n\nfunction fnv1aHex(str) {\n  let h = 2166136261;\n  for (let i = 0; i < str.length; i++) {\n    h ^= str.charCodeAt(i);\n    h = Math.imul(h, 16777619);\n  }\n  return (h >>> 0).toString(16).padStart(8, '0');\n}\n\nfunction parsePricesFromExcerpt(text) {\n  const matches = String(text || '').match(/\\$\\s*\\d+(?:,\\d{3})*(?:\\.\\d+)?/g) || [];\n  const nums = matches\n    .map((m) => Number(m.replace(/[$,\\s]/g, '')))\n    .filter((n) => Number.isFinite(n));\n  if (nums.length >= 2) {\n    return { oldVal: nums[0], newVal: nums[1] };\n  }\n  return { oldVal: null, newVal: null };\n}\n\nfunction parsePctFromExcerpt(text) {\n  const m = String(text || '').match(/([+-]?\\d+(?:\\.\\d+)?)\\s*%/);\n  if (!m) return null;\n  const n = Number(m[1]);\n  return Number.isFinite(n) ? n : null;\n}\n\nlet cfg = {};\ntry {\n  cfg = $('Workflow Config').first().json || {};\n} catch {\n  cfg = {};\n}\n\nconst thresholdRaw = toFinite(cfg.min_critical_pct);\nconst minCriticalPct = thresholdRaw !== null ? thresholdRaw : 15;\nconst rawItems = $input.all();\nconst seenKeys = new Set();\nconst results = [];\n\nconst criticalPattern = /(free\\s+tier\\s+(?:removed|discontinued|sunset|ended|dropped)|removed\\s+free\\s+(?:plan|tier)|sunset|deprecat|quota\\s+reduc|rate\\s*limit\\s+tight|limit\\s+reduc|cap\\s+lowered|strict\\s+limit|enterprise\\s+only)/i;\n\nfor (const item of rawItems) {\n  const row = item && item.json ? item.json : null;\n  if (!row || typeof row !== 'object') continue;\n\n  const vendorSlug = String(row.vendor_slug || row.vendor || '').trim().toLowerCase();\n  if (!vendorSlug) continue;\n\n  const vendorName = String(row.vendor_name || vendorSlug).trim();\n  const category = String(row.category || 'other').trim();\n  const planName = String(row.plan_name || row.plan || 'Pricing Page').trim();\n  const diffExcerpt = String(row.diff_excerpt || row.summary || '').trim();\n  const sourceUrl = String(row.source_url || row.url || '').trim();\n  const observedAt = String(row.observed_at_utc || new Date().toISOString()).trim();\n  const changed = Boolean(row.changed_since_prev);\n  const diffHash = String(row.diff_hash || row.snapshot_sha256 || '').trim() || fnv1aHex(`${vendorSlug}|${planName}|${diffExcerpt}`);\n\n  const dedupeKey = `${vendorSlug}::${planName.toLowerCase()}::${diffHash}`;\n  if (seenKeys.has(dedupeKey)) continue;\n  seenKeys.add(dedupeKey);\n\n  const parsed = parsePricesFromExcerpt(diffExcerpt);\n  const oldPrice = toFinite(row.old_price) !== null ? toFinite(row.old_price) : parsed.oldVal;\n  const newPrice = toFinite(row.new_price) !== null ? toFinite(row.new_price) : parsed.newVal;\n\n  let pctChange = toFinite(row.pct_change);\n  if (pctChange === null && oldPrice !== null && newPrice !== null && oldPrice > 0) {\n    pctChange = Math.round(((newPrice - oldPrice) / oldPrice) * 1000) / 10;\n  }\n  if (pctChange === null) {\n    pctChange = parsePctFromExcerpt(diffExcerpt);\n  }\n\n  const freeTierRemoved = Boolean(row.free_tier_removed) || criticalPattern.test(diffExcerpt);\n  let severityTier = 'NO_CHANGE';\n  let severityReason = 'Snapshot matches prior baseline hash';\n\n  if (changed && diffExcerpt.length > 0) {\n    const reasons = [];\n    if (freeTierRemoved) reasons.push('Free-tier removal or usage-limit tightening detected');\n    if (pctChange !== null && pctChange >= minCriticalPct) reasons.push(`Price increase ${pctChange}% >= ${minCriticalPct}% threshold`);\n    if (reasons.length > 0) {\n      severityTier = 'CRITICAL';\n      severityReason = reasons.join('; ');\n    } else {\n      severityTier = 'NOTABLE';\n      severityReason = pctChange !== null ? `Pricing adjustment (${pctChange}%) or tier update` : 'Packaging, copy, or tier change detected';\n    }\n  }\n\n  results.push({\n    json: {\n      observed_date_utc: observedAt.slice(0, 10),\n      observed_at_utc: observedAt,\n      vendor_slug: vendorSlug,\n      vendor_name: vendorName,\n      category,\n      plan_name: planName,\n      old_price: oldPrice !== null ? `$${oldPrice}` : 'N/A',\n      new_price: newPrice !== null ? `$${newPrice}` : 'N/A',\n      pct_change: pctChange !== null ? `${pctChange}%` : 'N/A',\n      pct_change_num: pctChange,\n      changed_since_prev: changed,\n      severity_tier: severityTier,\n      severity_reason: severityReason,\n      diff_excerpt: diffExcerpt || 'No pricing diff observed',\n      source_url: sourceUrl,\n      diff_hash: diffHash,\n      dedupe_key: dedupeKey\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "node-dedup-classify",
+      "name": "Deduplicate & Classify Severity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-360, 250]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
             {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.APIFY_API_TOKEN }}"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-critical",
+                    "leftValue": "={{ $json.severity_tier }}",
+                    "rightValue": "CRITICAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CRITICAL"
             },
             {
-              "name": "Content-Type",
-              "value": "application/json"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-notable",
+                    "leftValue": "={{ $json.severity_tier }}",
+                    "rightValue": "NOTABLE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "NOTABLE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-nochange",
+                    "leftValue": "={{ $json.severity_tier }}",
+                    "rightValue": "NO_CHANGE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "NO_CHANGE"
             }
           ]
         },
+        "options": {}
+      },
+      "id": "node-severity-switch",
+      "name": "Route by Severity",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [-60, 250]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst out = [];\n\nfor (const item of items) {\n  const d = item.json || {};\n  const vendor = String(d.vendor_name || d.vendor_slug || 'Unknown Vendor');\n  const plan = String(d.plan_name || 'Pricing Page');\n  const oldP = String(d.old_price || 'N/A');\n  const newP = String(d.new_price || 'N/A');\n  const pct = String(d.pct_change || 'N/A');\n  const reason = String(d.severity_reason || 'Critical pricing change');\n  const excerpt = String(d.diff_excerpt || '').slice(0, 600);\n  const url = String(d.source_url || 'https://apify.com/zhengheee/saas-ai-pricing-diff');\n  const ts = String(d.observed_at_utc || new Date().toISOString());\n  const hashShort = String(d.diff_hash || '').slice(0, 12);\n\n  const slackBlocksPayload = {\n    blocks: [\n      {\n        type: 'header',\n        text: {\n          type: 'plain_text',\n          text: `CRITICAL Pricing Alert: ${vendor}`.slice(0, 140)\n        }\n      },\n      {\n        type: 'section',\n        fields: [\n          { type: 'mrkdwn', text: `*Vendor / Plan:*\\n${vendor} — ${plan}` },\n          { type: 'mrkdwn', text: `*Price Move:*\\n${oldP} -> ${newP} (${pct})` },\n          { type: 'mrkdwn', text: `*Trigger Reason:*\\n${reason}` },\n          { type: 'mrkdwn', text: `*Observed (UTC):*\\n${ts}` }\n        ]\n      },\n      {\n        type: 'section',\n        text: {\n          type: 'mrkdwn',\n          text: `*Diff Excerpt:*\\n>${excerpt}`\n        }\n      },\n      {\n        type: 'context',\n        elements: [\n          {\n            type: 'mrkdwn',\n            text: `Evidence: <${url}|Official Pricing Page> | Hash: ${hashShort}`\n          }\n        ]\n      }\n    ]\n  };\n\n  const rawDiscordLines = [\n    `**[CRITICAL PRICING ALERT] ${vendor} — ${plan}**`,\n    `Price Move: ${oldP} -> ${newP} (${pct})`,\n    `Reason: ${reason}`,\n    `Observed UTC: ${ts} | Hash: ${hashShort}`,\n    `Evidence: ${url}`,\n    `Excerpt: ${excerpt}`\n  ].join('\\n');\n\n  const discordContent = rawDiscordLines.length > 1950\n    ? `${rawDiscordLines.slice(0, 1940)}...(truncated)`\n    : rawDiscordLines;\n\n  const webhookPayload = {\n    content: discordContent\n  };\n\n  out.push({\n    json: {\n      ...d,\n      slack_blocks_payload: slackBlocksPayload,\n      webhook_payload: webhookPayload\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "node-build-critical",
+      "name": "Build Critical Alerts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 60]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Config').first().json.slack_channel_id }}",
+          "mode": "id"
+        },
+        "messageType": "block",
+        "blocksUi": "={{ JSON.stringify($json.slack_blocks_payload) }}",
+        "text": "={{ 'CRITICAL Pricing Alert: ' + $json.vendor_name + ' (' + $json.old_price + ' -> ' + $json.new_price + ')' }}",
+        "otherOptions": {}
+      },
+      "id": "node-send-slack",
+      "name": "Send Slack Critical Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [560, -10],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "slack-oauth-placeholder",
+          "name": "Slack Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Workflow Config').first().json.discord_webhook_url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"vendors\": [],\n  \"keywords\": \"\",\n  \"onlyChanged\": false,\n  \"maxItems\": 50\n}",
+        "jsonBody": "={{ JSON.stringify($json.webhook_payload) }}",
         "options": {
-          "timeout": 60000
+          "timeout": 15000
         }
       },
-      "id": "pl-node-apify",
-      "name": "Run Apify SaaS & AI Pricing Diff Monitor",
+      "id": "node-send-discord",
+      "name": "Send Discord Critical Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        480,
-        300
-      ]
+      "position": [560, 150],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nif (items.length === 0) return [];\n\nconst lines = items.map((item) => {\n  const d = item.json || {};\n  return `- ${d.vendor_name} (${d.plan_name}): ${d.old_price} -> ${d.new_price} (${d.pct_change}) | ${d.source_url}`;\n});\n\nconst digestText = [\n  `Notable Pricing Changes (${items.length}) — ${new Date().toISOString().slice(0, 10)} UTC`,\n  ...lines\n].join('\\n');\n\nreturn [\n  {\n    json: {\n      severity_tier: 'NOTABLE',\n      notable_count: items.length,\n      vendors: items.map((i) => i.json.vendor_slug),\n      digest_text: digestText.slice(0, 1950),\n      generated_at_utc: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "id": "node-notable-digest",
+      "name": "Format Notable Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 300]
     },
     {
       "parameters": {
@@ -65,13 +370,21 @@
           },
           "conditions": [
             {
-              "id": "changed-since-prev-true",
-              "leftValue": "={{ $json.changed_since_prev }}",
+              "id": "cond-sheets-enabled",
+              "leftValue": "={{ Boolean($('Workflow Config').first().json.enable_sheets) }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
-                "operation": "true",
-                "singleValue": true
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-sheet-id-set",
+              "leftValue": "={{ String($('Workflow Config').first().json.sheet_document_id || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
               }
             }
           ],
@@ -79,87 +392,230 @@
         },
         "options": {}
       },
-      "id": "pl-node-if",
-      "name": "Pricing Changed?",
+      "id": "node-check-ledger",
+      "name": "Check Ledger Toggle",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        740,
-        300
-      ]
+      "position": [240, 480]
     },
     {
       "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const v = $json;\nconst excerpt = String(v.diff_excerpt || '').slice(0, 1200);\nconst lines = [\n  `[Pricing Diff] ${v.vendor_name || v.vendor_slug} (${v.category || 'other'})`,\n  `URL: ${v.source_url || ''}`,\n  `Observed UTC: ${v.observed_at_utc || ''}`,\n  `SHA-256: ${v.snapshot_sha256 || ''}`\n];\nif (excerpt) {\n  lines.push('```diff\\n' + excerpt + '\\n```');\n}\nreturn {\n  json: {\n    vendor_slug: v.vendor_slug,\n    vendor_name: v.vendor_name,\n    category: v.category,\n    source_url: v.source_url,\n    observed_at_utc: v.observed_at_utc,\n    snapshot_sha256: v.snapshot_sha256,\n    diff_excerpt: excerpt,\n    alert_text: lines.join('\\n')\n  }\n};"
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Config').first().json.sheet_document_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PricingLedger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date_utc": "={{ $json.observed_date_utc }}",
+            "vendor": "={{ $json.vendor_name }}",
+            "plan": "={{ $json.plan_name }}",
+            "old_price": "={{ $json.old_price }}",
+            "new_price": "={{ $json.new_price }}",
+            "pct_change": "={{ $json.pct_change }}",
+            "severity": "={{ $json.severity_tier }}",
+            "evidence_url": "={{ $json.source_url }}",
+            "diff_hash": "={{ $json.diff_hash }}"
+          }
+        },
+        "options": {}
       },
-      "id": "pl-node-format",
-      "name": "Format Alert Payload",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        980,
-        240
-      ]
+      "id": "node-append-ledger",
+      "name": "Append Pricing Ledger",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [560, 460],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-oauth-placeholder",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "arc-status",
+              "name": "archive_status",
+              "value": "NO_CHANGE_LOGGED",
+              "type": "string"
+            },
+            {
+              "id": "arc-vendor",
+              "name": "vendor_slug",
+              "value": "={{ $json.vendor_slug }}",
+              "type": "string"
+            },
+            {
+              "id": "arc-hash",
+              "name": "diff_hash",
+              "value": "={{ $json.diff_hash }}",
+              "type": "string"
+            },
+            {
+              "id": "arc-time",
+              "name": "logged_at_utc",
+              "value": "={{ $json.observed_at_utc }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-archive-nochange",
+      "name": "Archive No-Change Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 680]
+    },
+    {
+      "parameters": {},
+      "id": "node-error-trigger",
+      "name": "Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [-640, 660]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
+        "url": "={{ $env.ERROR_WEBHOOK_URL || $env.DISCORD_WEBHOOK_URL || '' }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.alert_text, vendor_slug: $json.vendor_slug, vendor_name: $json.vendor_name, category: $json.category, source_url: $json.source_url, observed_at_utc: $json.observed_at_utc, snapshot_sha256: $json.snapshot_sha256, diff_excerpt: $json.diff_excerpt }) }}",
+        "jsonBody": "={{ (() => { const target = String($env.ERROR_WEBHOOK_URL || $env.DISCORD_WEBHOOK_URL || '').toLowerCase(); const isDiscord = target.includes('discord'); const msg = ('[Workflow Failure] ' + ($json.workflow && $json.workflow.name ? $json.workflow.name : 'SaaS Pricing Diff Monitor') + ' failed at node ' + ($json.execution && $json.execution.lastNodeExecuted ? $json.execution.lastNodeExecuted : 'unknown') + ': ' + ($json.execution && $json.execution.error && $json.execution.error.message ? $json.execution.error.message : 'Unhandled error')).slice(0, 1950); return JSON.stringify(isDiscord ? { content: msg } : { text: msg }); })() }}",
         "options": {
           "timeout": 15000
         }
       },
-      "id": "pl-node-webhook",
-      "name": "Push Webhook Alert",
+      "id": "node-notify-error",
+      "name": "Notify Failure Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        1220,
-        240
-      ]
+      "position": [-360, 660],
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
-    "Every 6 Hours": {
+    "Daily UTC Schedule": {
       "main": [
         [
           {
-            "node": "Run Apify SaaS & AI Pricing Diff Monitor",
+            "node": "Workflow Config",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Run Apify SaaS & AI Pricing Diff Monitor": {
+    "Manual Test Run": {
       "main": [
         [
           {
-            "node": "Pricing Changed?",
+            "node": "Workflow Config",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Pricing Changed?": {
+    "Workflow Config": {
       "main": [
         [
           {
-            "node": "Format Alert Payload",
+            "node": "Fetch Apify Pricing Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Apify Pricing Diff": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Classify Severity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Classify Severity": {
+      "main": [
+        [
+          {
+            "node": "Route by Severity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Severity": {
+      "main": [
+        [
+          {
+            "node": "Build Critical Alerts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Ledger Toggle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Notable Digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Ledger Toggle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive No-Change Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Critical Alerts": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Critical Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Discord Critical Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Ledger Toggle": {
+      "main": [
+        [
+          {
+            "node": "Append Pricing Ledger",
             "type": "main",
             "index": 0
           }
@@ -167,11 +623,11 @@
         []
       ]
     },
-    "Format Alert Payload": {
+    "Workflow Error Trigger": {
       "main": [
         [
           {
-            "node": "Push Webhook Alert",
+            "node": "Notify Failure Alert",
             "type": "main",
             "index": 0
           }
@@ -181,11 +637,14 @@
   },
   "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "1",
+  "versionId": "2026-12-18-v2-pro",
   "meta": {
     "templateCredsSetupCompleted": false
   },
-  "tags": []
+  "pinData": {}
 }
