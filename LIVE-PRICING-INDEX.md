@@ -3,8 +3,8 @@
 Auto-updated daily snapshot of public `/pricing` page SHA-256 baselines across major AI API, cloud infrastructure, developer tooling, e-commerce, and workflow automation vendors.
 
 - **Tracked Public Vendors:** `29`
-- **Changed Since Previous Baseline:** `5`
-- **Latest Upstream Snapshot (UTC):** `2026-12-31T01:04:34Z`
+- **Changed Since Previous Baseline:** `9`
+- **Latest Upstream Snapshot (UTC):** `2027-01-01T01:07:34Z`
 - **Live Edge JSON Endpoint:** `https://api.pastlight.dev/v1/radar/public`
 - **Hosted Apify Actor (Pay-Per-Event API & n8n/Make/Zapier):** [apify.com/zhengheee/saas-ai-pricing-diff](https://apify.com/zhengheee/saas-ai-pricing-diff)
 - **Private Custom Competitor Watchlist ($199/mo):** [pastlight.dev](https://pastlight.dev/)
@@ -13,51 +13,100 @@ Auto-updated daily snapshot of public `/pricing` page SHA-256 baselines across m
 
 | Vendor | Category | Status | Last Checked (UTC) | SHA-256 | Pricing Page |
 | --- | --- | --- | --- | --- | --- |
-| Apify Pricing (`apify`) | `automation` | **CHANGED** | `2026-12-31T01:04:34Z` | `6f877d0f11e1` | [pricing](https://apify.com/pricing) |
-| n8n Pricing (`n8n`) | `automation` | **CHANGED** | `2026-12-31T01:04:34Z` | `e336601c0887` | [pricing](https://n8n.io/pricing/) |
-| Hetzner Cloud (`hetzner`) | `cloud_infra` | **CHANGED** | `2026-12-31T01:04:34Z` | `974b30e69cf0` | [pricing](https://www.hetzner.com/cloud/) |
-| Render Pricing (`render`) | `cloud_infra` | **CHANGED** | `2026-12-31T01:04:34Z` | `e79d6a0e81db` | [pricing](https://render.com/pricing) |
-| Shopify Pricing (`shopify`) | `ecommerce` | **CHANGED** | `2026-12-31T01:04:34Z` | `46067f6aa54c` | [pricing](https://www.shopify.com/pricing) |
-| Anthropic Claude Pricing (`anthropic`) | `ai_api` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `0ba2043add6b` | [pricing](https://www.anthropic.com/pricing) |
+| Anthropic Claude Pricing (`anthropic`) | `ai_api` | **CHANGED** | `2027-01-01T01:07:34Z` | `0ba2043add6b` | [pricing](https://www.anthropic.com/pricing) |
+| Apify Pricing (`apify`) | `automation` | **CHANGED** | `2027-01-01T01:07:34Z` | `f38043cf072c` | [pricing](https://apify.com/pricing) |
+| Zapier Pricing (`zapier`) | `automation` | **CHANGED** | `2027-01-01T01:07:34Z` | `7aaedc2f6bbb` | [pricing](https://zapier.com/pricing) |
+| Cloudflare Plans (`cloudflare`) | `cloud_infra` | **CHANGED** | `2027-01-01T01:07:34Z` | `1ac74827d35b` | [pricing](https://www.cloudflare.com/plans/) |
+| DigitalOcean Pricing (`digitalocean`) | `cloud_infra` | **CHANGED** | `2027-01-01T01:07:34Z` | `da115b4fb46f` | [pricing](https://www.digitalocean.com/pricing) |
+| Railway Pricing (`railway`) | `cloud_infra` | **CHANGED** | `2027-01-01T01:07:34Z` | `153119161e58` | [pricing](https://railway.com/pricing) |
+| Render Pricing (`render`) | `cloud_infra` | **CHANGED** | `2027-01-01T01:07:34Z` | `6a73ce2f0574` | [pricing](https://render.com/pricing) |
+| Shopify Pricing (`shopify`) | `ecommerce` | **CHANGED** | `2027-01-01T01:07:34Z` | `1ce8aa00ddc9` | [pricing](https://www.shopify.com/pricing) |
+| Notion Pricing (`notion`) | `productivity` | **CHANGED** | `2027-01-01T01:07:34Z` | `a9f0c89e8c79` | [pricing](https://www.notion.com/pricing) |
 | Cohere Pricing (`cohere`) | `ai_api` | **UNCHANGED** | `2026-12-29T19:00:08Z` | `cadb35e0c7ee` | [pricing](https://cohere.com/pricing) |
-| ElevenLabs Pricing (`elevenlabs`) | `ai_api` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `9d686065f703` | [pricing](https://elevenlabs.io/pricing) |
-| Groq Pricing (`groq`) | `ai_api` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `ba493946db94` | [pricing](https://groq.com/pricing/) |
+| ElevenLabs Pricing (`elevenlabs`) | `ai_api` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `9d686065f703` | [pricing](https://elevenlabs.io/pricing) |
+| Groq Pricing (`groq`) | `ai_api` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `ba493946db94` | [pricing](https://groq.com/pricing/) |
 | Mistral AI Pricing (`mistral`) | `ai_api` | **UNCHANGED** | `2026-12-26T18:49:34Z` | `ab2ed9b89307` | [pricing](https://mistral.ai/pricing) |
-| OpenAI API Pricing (`openai`) | `ai_api` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `158492791b5f` | [pricing](https://openai.com/api/pricing/) |
-| Together AI Pricing (`together`) | `ai_api` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `a54b1afef5f4` | [pricing](https://www.together.ai/pricing) |
-| Zapier Pricing (`zapier`) | `automation` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `46a550de97ec` | [pricing](https://zapier.com/pricing) |
-| Cloudflare Plans (`cloudflare`) | `cloud_infra` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `44be5ce020a2` | [pricing](https://www.cloudflare.com/plans/) |
-| DigitalOcean Pricing (`digitalocean`) | `cloud_infra` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `3331735fd5b6` | [pricing](https://www.digitalocean.com/pricing) |
-| Fly.io Pricing (`flyio`) | `cloud_infra` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `a3eca6073fa7` | [pricing](https://fly.io/docs/about/pricing/) |
+| OpenAI API Pricing (`openai`) | `ai_api` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `158492791b5f` | [pricing](https://openai.com/api/pricing/) |
+| Together AI Pricing (`together`) | `ai_api` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `a54b1afef5f4` | [pricing](https://www.together.ai/pricing) |
+| n8n Pricing (`n8n`) | `automation` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `c488f44ebe57` | [pricing](https://n8n.io/pricing/) |
+| Fly.io Pricing (`flyio`) | `cloud_infra` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `a3eca6073fa7` | [pricing](https://fly.io/docs/about/pricing/) |
+| Hetzner Cloud (`hetzner`) | `cloud_infra` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `974b30e69cf0` | [pricing](https://www.hetzner.com/cloud/) |
 | Neon Postgres Pricing (`neon`) | `cloud_infra` | **UNCHANGED** | `2026-12-29T19:00:08Z` | `883fb70f8d7f` | [pricing](https://neon.tech/pricing) |
-| Railway Pricing (`railway`) | `cloud_infra` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `c6a190baedab` | [pricing](https://railway.com/pricing) |
-| Supabase Pricing (`supabase`) | `cloud_infra` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `1403257f9146` | [pricing](https://supabase.com/pricing) |
-| Vercel Pricing (`vercel`) | `cloud_infra` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `34b9bec00fca` | [pricing](https://vercel.com/pricing) |
-| GitHub Pricing (`github`) | `devtools` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `0de6bc87a275` | [pricing](https://github.com/pricing) |
-| Linear Pricing (`linear`) | `devtools` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `3346bdd41c44` | [pricing](https://linear.app/pricing) |
-| Sentry Pricing (`sentry`) | `devtools` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `f9d7191a3488` | [pricing](https://sentry.io/pricing/) |
-| Klaviyo Pricing (`klaviyo`) | `ecommerce` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `7c3cd3523ebf` | [pricing](https://www.klaviyo.com/pricing) |
-| Paddle Pricing (`paddle`) | `ecommerce` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `53f1ac290870` | [pricing](https://www.paddle.com/pricing) |
-| Stripe Pricing (`stripe`) | `ecommerce` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `6fa5ad7b0ba8` | [pricing](https://stripe.com/pricing) |
-| Airtable Pricing (`airtable`) | `productivity` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `1cc6976af20b` | [pricing](https://www.airtable.com/pricing) |
-| Figma Pricing (`figma`) | `productivity` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `ba25ec9e4dec` | [pricing](https://www.figma.com/pricing/) |
-| Notion Pricing (`notion`) | `productivity` | **UNCHANGED** | `2026-12-31T01:04:34Z` | `ab0218fe0ddf` | [pricing](https://www.notion.com/pricing) |
+| Supabase Pricing (`supabase`) | `cloud_infra` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `ec7b0e504cfd` | [pricing](https://supabase.com/pricing) |
+| Vercel Pricing (`vercel`) | `cloud_infra` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `34b9bec00fca` | [pricing](https://vercel.com/pricing) |
+| GitHub Pricing (`github`) | `devtools` | **UNCHANGED** | `2026-12-31T19:06:44Z` | `0de6bc87a275` | [pricing](https://github.com/pricing) |
+| Linear Pricing (`linear`) | `devtools` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `3346bdd41c44` | [pricing](https://linear.app/pricing) |
+| Sentry Pricing (`sentry`) | `devtools` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `f9d7191a3488` | [pricing](https://sentry.io/pricing/) |
+| Klaviyo Pricing (`klaviyo`) | `ecommerce` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `7c3cd3523ebf` | [pricing](https://www.klaviyo.com/pricing) |
+| Paddle Pricing (`paddle`) | `ecommerce` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `53f1ac290870` | [pricing](https://www.paddle.com/pricing) |
+| Stripe Pricing (`stripe`) | `ecommerce` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `6fa5ad7b0ba8` | [pricing](https://stripe.com/pricing) |
+| Airtable Pricing (`airtable`) | `productivity` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `1cc6976af20b` | [pricing](https://www.airtable.com/pricing) |
+| Figma Pricing (`figma`) | `productivity` | **UNCHANGED** | `2027-01-01T01:07:34Z` | `ba25ec9e4dec` | [pricing](https://www.figma.com/pricing/) |
 
 ## Latest Detected Diffs
+
+### Anthropic Claude Pricing (`anthropic`)
+
+- **Pricing Page:** https://www.anthropic.com/pricing
+- **Last Checked (UTC):** `2027-01-01T01:07:34Z`
+- **SHA-256:** `0ba2043add6bce78a1bdc987344d4bbae5b439e1edd259785ebc1c1b9eaafa50`
+
+```diff
+--- previous
++++ current
+@@ -9,12 +9,6 @@
+ Claude Tag
+-More from Claude
+ Specialized
+-Capabilities
+-Extensions
+-Models
+-Product announcement
+-Introducing Claude Duet
+-Claude Duet is now available on Pro, Max, Ultra, and Team plans in supported countries, with no waitlist.
+ Claude Security
+ Claude Science
++Capabilities
+ Artifacts
+@@ -22,2 +16,3 @@
+ Skills
++Extensions
+ Claude in Chrome
+@@ -25,2 +20,3 @@
+ Claude for Microsoft 365
++Models
+ Mythos (including Fable)
+@@ -41,13 +37,8 @@
+ For developers
+-Docs and reference
+-Learn and community
+-Featured story
+-Stripe
+-Stripe deploys Claude Code to 1,370 engineers with zero-configuration enterprise rollout
+ Changelog
+-Cookbooks
+-Platform Docs
+ Claude Academy
+ Community
++Cookbooks
+ Developer blog
++Platform Docs
+ Developer docs
+```
 
 ### Apify Pricing (`apify`)
 
 - **Pricing Page:** https://apify.com/pricing
-- **Last Checked (UTC):** `2026-12-31T01:04:34Z`
-- **SHA-256:** `6f877d0f11e129bac4bcb76d89b44d6860e3d86101747399f8e7f083867c27fe`
+- **Last Checked (UTC):** `2027-01-01T01:07:34Z`
+- **SHA-256:** `f38043cf072c5b8405f3204a6dc6ebcd9dd7d7120256335cfe8c812c6d6e4fa1`
 
 ```diff
 --- previous
 +++ current
 @@ -26,3 +26,3 @@
  Ready-to-run tools for your AI agents and apps. Just pick one and go.
--Browse 165,042 Actors
-+Browse 165,370 Actors
+-Browse 166,434 Actors
++Browse 166,510 Actors
  Apify platform
 @@ -86,2 +86,6 @@
  Contact sales
@@ -86,101 +135,125 @@ Auto-updated daily snapshot of public `/pricing` page SHA-256 baselines across m
 +10,000
 ```
 
-### n8n Pricing (`n8n`)
+### Zapier Pricing (`zapier`)
 
-- **Pricing Page:** https://n8n.io/pricing/
-- **Last Checked (UTC):** `2026-12-31T01:04:34Z`
-- **SHA-256:** `e336601c0887811cedf3deea9321a152384ecc8d8c2e54d1a11afdb8f3fe9581`
+- **Pricing Page:** https://zapier.com/pricing
+- **Last Checked (UTC):** `2027-01-01T01:07:34Z`
+- **SHA-256:** `7aaedc2f6bbb0797e6d6af55fc024423ff97d486733b9d3e95dc1241574c0ee8`
 
 ```diff
 --- previous
 +++ current
-@@ -113,3 +113,3 @@
- A standard, self-hosted version of n8n is available on GitHub.
--216,009
-+216,078
- Learn more
+@@ -642,3 +642,3 @@
+ Partners Program
+-2026
++2027
+ Zapier Inc.
 ```
 
-### Hetzner Cloud (`hetzner`)
+### Cloudflare Plans (`cloudflare`)
 
-- **Pricing Page:** https://www.hetzner.com/cloud/
-- **Last Checked (UTC):** `2026-12-31T01:04:34Z`
-- **SHA-256:** `974b30e69cf0ce109a598fec04c47e48595c361904ff1a2a38a4ade9eaff8f73`
+- **Pricing Page:** https://www.cloudflare.com/plans/
+- **Last Checked (UTC):** `2027-01-01T01:07:34Z`
+- **SHA-256:** `1ac74827d35b6cd89df2ed623240bd0e245b668354702e3cf36d4897621c6458`
 
 ```diff
 --- previous
 +++ current
-@@ -85,3 +85,3 @@
- from
--€ 69.70 per month, excl. VAT
-+€ 86.70 per month, excl. VAT
- Cloud
+@@ -471,3 +471,3 @@
+ 10 GB-month
+-$0.015 / GB-month
++$0.0185 / GB-month
+ Standard Class A operations
+@@ -494,3 +494,3 @@
+ Paid
+-$0.015 / GB-month
++$0.0185 / GB-month
+ Standard Class A operations
+@@ -1149,3 +1149,3 @@
+ Login
+-© 2026 Cloudflare, Inc.
++© 2027 Cloudflare, Inc.
+ Privacy policy
+```
+
+### DigitalOcean Pricing (`digitalocean`)
+
+- **Pricing Page:** https://www.digitalocean.com/pricing
+- **Last Checked (UTC):** `2027-01-01T01:07:34Z`
+- **SHA-256:** `da115b4fb46f6e002a2e7cfe45c0d832d089004bf0074eb12425d872cb8fb728`
+
+```diff
+--- previous
++++ current
+@@ -653,3 +653,3 @@
+ Share your ideas
+-© 2026 DigitalOcean, LLC.
++© 2027 DigitalOcean, LLC.
+ Sitemap
+```
+
+### Railway Pricing (`railway`)
+
+- **Pricing Page:** https://railway.com/pricing
+- **Last Checked (UTC):** `2027-01-01T01:07:34Z`
+- **SHA-256:** `153119161e582973f38d89bbb4966234d470b94de4055af7b6a96d426b16dd10`
+
+```diff
+--- previous
++++ current
+@@ -462,3 +462,3 @@
+ System status
+-2026
++2027
+ Railway Corp. All rights reserved.
 ```
 
 ### Render Pricing (`render`)
 
 - **Pricing Page:** https://render.com/pricing
-- **Last Checked (UTC):** `2026-12-31T01:04:34Z`
-- **SHA-256:** `e79d6a0e81dbf91ffea25a5b4bc18828fcb0f43d8a0145faffbbbf5976daa68a`
+- **Last Checked (UTC):** `2027-01-01T01:07:34Z`
+- **SHA-256:** `6a73ce2f0574ed71675d08377b4696710a15311ab3a96c291663bb979d2c0e6a`
 
 ```diff
 --- previous
 +++ current
-@@ -83,3 +83,2 @@
- Workspace Plans
--Plan Details and Features Prompt
- Compute
-@@ -154,27 +153,12 @@
- Predictable pricing that scales with you.
-+One flat price for your workspace.
-+Compute
-+is billed per service, by the second.
- Hobby
--Pro
--Scale
--Enterprise
- For individuals building personal projects and prototypes.
--/mo
--+ compute
--For teams deploying production-grade apps and agents.
--25
--/mo
--+ compute
--For teams that need advanced governance and compliance.
--499
--/mo
--+ compute
--For teams that need dedicated support and uptime SLAs.
--Custom pricing
-+$0
-+/mo +
-+compute
- Deploy for free
- Deploy for free
--Start with Pro
--Start with Pro
--Start with Scale
--Start with Scale
--Get in touch
--Get in touch
- Connect your repo, and go
+@@ -151,3 +151,3 @@
+ Discord
+-Minor Service Outage
++All Systems Operational
+ © Render Inc. All rights reserved.
 ```
 
 ### Shopify Pricing (`shopify`)
 
 - **Pricing Page:** https://www.shopify.com/pricing
-- **Last Checked (UTC):** `2026-12-31T01:04:34Z`
-- **SHA-256:** `46067f6aa54c7750d9a837de935d6a9e9a6f35071accc249fc52d95c9b74d7f5`
+- **Last Checked (UTC):** `2027-01-01T01:07:34Z`
+- **SHA-256:** `1ce8aa00ddc97648b8d4c199193bd0b56bc188c6c8a4cd5f8dab26636ba70ad5`
 
 ```diff
 --- previous
 +++ current
 @@ -605,3 +605,3 @@
  Program Terms
--The Balance earnings rate is a reward provided by Shopify and is not interest. The rate is variable, subject to change without notice, and accurate as of December 28, 2026. The reward accrues daily and is paid monthly in the form of a credit to your Balance account. ACH limits may apply. See
-+The Balance earnings rate is a reward provided by Shopify and is not interest. The rate is variable, subject to change without notice, and accurate as of December 29, 2026. The reward accrues daily and is paid monthly in the form of a credit to your Balance account. ACH limits may apply. See
+-The Balance earnings rate is a reward provided by Shopify and is not interest. The rate is variable, subject to change without notice, and accurate as of December 29, 2026. The reward accrues daily and is paid monthly in the form of a credit to your Balance account. ACH limits may apply. See
++The Balance earnings rate is a reward provided by Shopify and is not interest. The rate is variable, subject to change without notice, and accurate as of December 30, 2026. The reward accrues daily and is paid monthly in the form of a credit to your Balance account. ACH limits may apply. See
  Reward Terms
+```
+
+### Notion Pricing (`notion`)
+
+- **Pricing Page:** https://www.notion.com/pricing
+- **Last Checked (UTC):** `2027-01-01T01:07:34Z`
+- **SHA-256:** `a9f0c89e8c793519c0b55d8e5d517d1443cea060a804382cccfe2a7f90eb5fe9`
+
+```diff
+--- previous
++++ current
+@@ -497,2 +497,2 @@
+ Cookie settings
+-© 2026 Notion Labs, Inc.
++© 2027 Notion Labs, Inc.
 ```
 
 ---
